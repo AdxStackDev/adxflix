@@ -158,6 +158,80 @@
             width: 165px;
         }
 
+        /* ---------- navbar search ---------- */
+        .navbar-search {
+            flex: 1;
+            min-width: 0;
+            max-width: 420px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-search .search-icon {
+            position: absolute;
+            left: 12px;
+            color: var(--text-3);
+            font-size: 15px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .navbar-search-input {
+            width: 100%;
+            height: 38px;
+            background: var(--surface-2);
+            border: 1px solid var(--line-strong);
+            border-radius: 999px;
+            color: var(--text);
+            padding: 0 36px 0 36px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+        }
+
+        .navbar-search-input::placeholder {
+            color: var(--text-3);
+        }
+
+        .navbar-search-input:focus {
+            background: var(--surface-3);
+            border-color: #666;
+            box-shadow: 0 0 0 3px rgba(255,255,255,.06);
+        }
+
+        .navbar-search-clear {
+            position: absolute;
+            right: 8px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            background: var(--surface-3);
+            color: var(--text-3);
+            display: none;
+            place-items: center;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 0;
+            transition: background .15s, color .15s;
+        }
+
+        .navbar-search-clear:hover {
+            background: #444;
+            color: #fff;
+        }
+
+        .navbar-search-clear.visible {
+            display: grid;
+        }
+
+        /* hide sort when search is active — results come back sorted by relevance */
+        .sort-hidden {
+            display: none !important;
+        }
+
         /* =====================================================
            TOOLBAR  — removed
         ===================================================== */
@@ -1526,14 +1600,20 @@
                sort+filter on third row */
             .navbar { flex-wrap: wrap; }
 
-            .media-tabs {
+            .navbar-search {
                 order: 2;
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .media-tabs {
+                order: 3;
                 width: 100%;
                 justify-content: center;
             }
 
             .navbar-right {
-                order: 3;
+                order: 4;
                 width: 100%;
                 justify-content: flex-end;
             }
@@ -2036,6 +2116,17 @@
             </button>
         </div>
 
+        <div class="navbar-search" role="search" aria-label="Search titles">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="navbar-search-input" id="titleSearch" type="search"
+                placeholder="Search movies &amp; TV shows…"
+                autocomplete="off" autocorrect="off" spellcheck="false"
+                aria-label="Search movies and TV shows">
+            <button class="navbar-search-clear" id="titleSearchClear" type="button" aria-label="Clear search">
+                <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+            </button>
+        </div>
+
         <div class="navbar-right">
             <button class="nav-fav-btn" id="favNavBtn" type="button" aria-pressed="false" title="Favourites">
                 <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
@@ -2490,7 +2581,8 @@
             providers: [], provNames: new Map(), provExpanded: false,
             applied: defaultFilters(),
             showingFavs: false,
-            allFavMovies: new Map()
+            allFavMovies: new Map(),
+            searchQuery: ""
         };
         let draft = defaultFilters();
 
@@ -2931,6 +3023,7 @@
 
         function filtersToQuery(f, page) {
             const d = defaultFilters(), q = new URLSearchParams();
+            if (state.searchQuery) q.set("q", state.searchQuery);
             if (f.providers.length) q.set("providers", f.providers.join(","));
             if (f.monetization.length) q.set("monet", f.monetization.join(","));
             if (f.region !== d.region) q.set("region", f.region);
@@ -2945,7 +3038,7 @@
             if (f.runtimeMin) q.set("rtmin", f.runtimeMin);
             if (f.runtimeMax) q.set("rtmax", f.runtimeMax);
             if (f.adult) q.set("adult", "1");
-            if (f.sort !== d.sort) q.set("sort", f.sort);
+            if (!state.searchQuery && f.sort !== d.sort) q.set("sort", f.sort);
             if (page > 1) q.set("page", page);
             return q;
         }
@@ -2953,6 +3046,9 @@
         function queryToFilters(q) {
             const f = defaultFilters();
             const list = (k, re) => (q.get(k) || "").split(",").filter(x => re.test(x));
+            // restore search query
+            const rawQ = (q.get("q") || "").trim();
+            if (rawQ) state.searchQuery = rawQ;
             f.providers = list("providers", /^\d+$/);
             f.monetization = list("monet", /^[a-z]+$/).filter(m => m in MONETIZATION);
             f.genres = list("genres", /^\d+$/);
@@ -2995,35 +3091,52 @@
 
         async function searchMovies(page = 1, { scroll = true } = {}) {
             const seq = ++searchSeq;
-            if (searchCtrl) searchCtrl.abort();            // cancel the previous request
+            if (searchCtrl) searchCtrl.abort();
             searchCtrl = new AbortController();
 
             $("errorBox").classList.remove("show");
             $("emptyState").classList.remove("show");
-            // Restore default empty state text and show the clear button
             $("emptyState").querySelector("h2").textContent = "Nothing found";
-            $("emptyMsg").textContent = "Nothing matches this combination of filters. Try removing a few of them or widening the release period.";
             $("emptyClear").hidden = false;
             $("pagination").innerHTML = "";
 
+            // In search mode: hide sort (results sorted by relevance); show it in discover mode
+            const isSearchMode = Boolean(state.searchQuery);
+            $("sortBy").closest(".select-wrap").classList.toggle("sort-hidden", isSearchMode);
+
+            if (isSearchMode) {
+                $("emptyMsg").textContent = `No results for "${state.searchQuery}". Try a different title.`;
+            } else {
+                $("emptyMsg").textContent = "Nothing matches this combination of filters. Try removing a few of them or widening the release period.";
+            }
+
             $("movieGrid").setAttribute("aria-busy", "true");
-            $("sortBy").value = state.applied.sort;
+            if (!isSearchMode) $("sortBy").value = state.applied.sort;
             renderActiveFilters();
             showSkeleton();
 
             const note = $("sortNote");
             if (note) {
-                note.hidden = !needsAutoVotes(state.applied);
-                note.innerHTML = `${icon("info")}Titles with fewer than ${AUTO_MIN_VOTES} votes are hidden when sorting by rating.`;
+                note.hidden = isSearchMode || !needsAutoVotes(state.applied);
+                if (!isSearchMode) note.innerHTML = `${icon("info")}Titles with fewer than ${AUTO_MIN_VOTES} votes are hidden when sorting by rating.`;
             }
 
-            if (scroll) {
-                window.scrollTo({ top: 0, behavior: "smooth" });
-            }
+            if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
 
             try {
-                const data = await tmdbRequest(`/discover/${mediaType}`, buildDiscoverParams(state.applied, page), searchCtrl.signal);
-                if (seq !== searchSeq) return;               // a newer search superseded this one
+                let data;
+                if (isSearchMode) {
+                    data = await tmdbRequest(`/search/${mediaType}`, {
+                        query: state.searchQuery,
+                        page: String(page),
+                        include_adult: state.applied.adult ? "true" : "false",
+                        language: "en-US"
+                    }, searchCtrl.signal);
+                } else {
+                    data = await tmdbRequest(`/discover/${mediaType}`, buildDiscoverParams(state.applied, page), searchCtrl.signal);
+                }
+
+                if (seq !== searchSeq) return;
 
                 state.page = data.page || page;
                 state.totalPages = Math.min(data.total_pages || 0, TMDB_MAX_PAGE);
@@ -3035,12 +3148,9 @@
                 $("movieGrid").setAttribute("aria-busy", "false");
 
                 if (!state.results.length) {
-
                     $("emptyState").classList.add("show");
                     return;
                 }
-
-                const label = mediaType === "tv" ? "shows" : "movies";
 
                 renderMovies();
                 renderPagination();
@@ -3732,8 +3842,52 @@
 
 
         /* ============================================================
-           INIT
+           TITLE SEARCH  — input, clear, debounce
            ============================================================ */
+        function updateSearchUI() {
+            const hasQuery = Boolean(state.searchQuery);
+            $("titleSearchClear").classList.toggle("visible", hasQuery);
+        }
+
+        function clearSearch() {
+            state.searchQuery = "";
+            $("titleSearch").value = "";
+            updateSearchUI();
+            searchMovies(1);
+        }
+
+        $("titleSearch").addEventListener("input", debounce(() => {
+            const q = $("titleSearch").value.trim();
+            if (q === state.searchQuery) return;
+            state.searchQuery = q;
+            // Exit favourites view if active
+            if (state.showingFavs) {
+                state.showingFavs = false;
+                updateFavNav();
+            }
+            updateSearchUI();
+            searchMovies(1);
+        }, 400));
+
+        // Submit on Enter without waiting for debounce
+        $("titleSearch").addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                const q = $("titleSearch").value.trim();
+                state.searchQuery = q;
+                updateSearchUI();
+                searchMovies(1);
+            }
+            // Escape clears the search
+            if (e.key === "Escape" && state.searchQuery) {
+                e.stopPropagation();
+                clearSearch();
+            }
+        });
+
+        $("titleSearchClear").addEventListener("click", clearSearch);
+
+
         /* ============================================================
            MEDIA TYPE TABS (Movies / TV)
            ============================================================ */
@@ -3744,6 +3898,12 @@
             // Reset favourites view when switching type
             state.showingFavs = false;
             updateFavNav();
+
+            // Clear any active title search
+            state.searchQuery = "";
+            $("titleSearch").value = "";
+            updateSearchUI();
+            $("sortBy").closest(".select-wrap").classList.remove("sort-hidden");
 
             // Update tab UI
             $("tabMovies").classList.toggle("active", type === "movie");
@@ -3799,6 +3959,14 @@
             draft = clone(initial.filters);
             state.applied = clone(initial.filters);
             $("sortBy").value = state.applied.sort;
+
+            // Restore search query into the input if present in URL
+            if (state.searchQuery) {
+                $("titleSearch").value = state.searchQuery;
+                updateSearchUI();
+                $("sortBy").closest(".select-wrap").classList.add("sort-hidden");
+            }
+
             showSkeleton();
 
             // Options load in parallel; a failure in one must not block the others.
