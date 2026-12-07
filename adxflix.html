@@ -2499,6 +2499,8 @@
         const VIDSRC_EMBED_TV   = "https://vidsrc.sh/embed/tv";
         const VIDBOLT_MOVIE     = "https://vidbolt.xyz/movie";
         const VIDBOLT_TV        = "https://vidbolt.xyz/tv";
+        const NXSHA_MOVIE       = "https://nxsha.space/embed/movie";
+        const NXSHA_TV          = "https://nxsha.space/embed/tv";
 
         // "movie" or "tv" — toggled by the navbar tabs
         let mediaType = "movie";
@@ -3493,7 +3495,9 @@
             const { season, episode } = getEpNumbers();
             const id = _currentMovie.imdb_id || _currentMovie.id;
             const active = ["srcBtnImdb", "srcBtnTmdb", "srcBtnBolt"].find(i => $(i).classList.contains("active")) || "srcBtnImdb";
-            if (active === "srcBtnBolt") {
+            if (active === "srcBtnTmdb") {
+                setPlayerSrc(`${NXSHA_TV}/${_currentMovie.id}/${season}/${episode}`, "tmdb");
+            } else if (active === "srcBtnBolt") {
                 setPlayerSrc(`${VIDBOLT_TV}/${_currentMovie.id}/${season}/${episode}`, "vidbolt");
             } else {
                 setPlayerSrc(`${VIDSRC_EMBED_TV}/${id}/${season}/${episode}`, "imdb");
@@ -3510,7 +3514,7 @@
                 const id = item.imdb_id || item.id;
                 const { season, episode } = getEpNumbers();
                 $("srcBtnImdb").classList.remove("disabled");
-                $("srcBtnTmdb").classList.add("disabled");
+                $("srcBtnTmdb").classList.remove("disabled");
                 $("sourceTitle").textContent = item.name || "—";
                 $("sourceQuality").textContent = "HD";
                 setPlayerSrc(`${VIDSRC_EMBED_TV}/${id}/${season}/${episode}`, "imdb");
@@ -3530,18 +3534,18 @@
 
                 _vidsrcData = data;
                 $("srcBtnImdb").classList.toggle("disabled", !data.embed_url);
-                $("srcBtnTmdb").classList.toggle("disabled", !data.embed_url_tmdb);
+                $("srcBtnTmdb").classList.remove("disabled");   // nxsha always available
                 $("sourceTitle").textContent = data.title || item.title || "—";
                 $("sourceQuality").textContent = data.quality || "HD";
 
                 if (data.embed_url) setPlayerSrc(data.embed_url, "imdb");
-                else if (data.embed_url_tmdb) setPlayerSrc(data.embed_url_tmdb, "tmdb");
-                else setPlayerSrc(`${VIDBOLT_MOVIE}/${item.id}`, "vidbolt");
+                else setPlayerSrc(`${NXSHA_MOVIE}/${item.id}`, "tmdb");
             } catch {
                 if (_currentMovie !== item) return;
+                $("srcBtnTmdb").classList.remove("disabled");   // nxsha always available
                 $("sourceTitle").textContent = item.title || "—";
                 $("sourceQuality").textContent = "HD";
-                setPlayerSrc(`${VIDBOLT_MOVIE}/${item.id}`, "vidbolt");
+                setPlayerSrc(`${NXSHA_MOVIE}/${item.id}`, "tmdb");
             }
         }
 
@@ -3572,7 +3576,13 @@
             if (_vidsrcData?.embed_url) setPlayerSrc(_vidsrcData.embed_url, "imdb");
         });
         $("srcBtnTmdb").addEventListener("click", () => {
-            if (_vidsrcData?.embed_url_tmdb) setPlayerSrc(_vidsrcData.embed_url_tmdb, "tmdb");
+            if (!_currentMovie) return;
+            if (mediaType === "tv") {
+                const { season, episode } = getEpNumbers();
+                setPlayerSrc(`${NXSHA_TV}/${_currentMovie.id}/${season}/${episode}`, "tmdb");
+            } else {
+                setPlayerSrc(`${NXSHA_MOVIE}/${_currentMovie.id}`, "tmdb");
+            }
         });
         $("srcBtnBolt").addEventListener("click", () => {
             if (!_currentMovie) return;
