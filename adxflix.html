@@ -1684,11 +1684,91 @@
         }
 
         /* =====================================================
-           FOOTER
+           OTT PROVIDER STRIP
         ===================================================== */
+        .ott-strip-wrap {
+            padding: 18px 0 4px;
+        }
+
+        .ott-strip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow-x: auto;
+            overflow-y: visible;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: 6px 2px 10px;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .ott-strip::-webkit-scrollbar { display: none; }
+        .ott-strip.dragging { cursor: grabbing; }
+
+        .ott-btn {
+            flex: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            outline: none;
+        }
+
+        .ott-logo {
+            width: clamp(48px, 6vw, 64px);
+            height: clamp(48px, 6vw, 64px);
+            border-radius: 14px;
+            object-fit: cover;
+            border: 2px solid transparent;
+            background: var(--surface-2);
+            transition: transform .2s var(--ease), border-color .2s, box-shadow .2s;
+            display: block;
+        }
+
+        .ott-btn:hover .ott-logo,
+        .ott-btn:focus-visible .ott-logo {
+            transform: translateY(-3px) scale(1.07);
+            border-color: rgba(255,255,255,.18);
+            box-shadow: 0 8px 22px rgba(0,0,0,.55);
+        }
+
+        .ott-btn.active .ott-logo {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(229,9,20,.25);
+            transform: translateY(-2px);
+        }
+
+        .ott-name {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-3);
+            white-space: nowrap;
+            transition: color .15s;
+        }
+
+        .ott-btn:hover .ott-name,
+        .ott-btn.active .ott-name {
+            color: var(--text);
+        }
+
+        /* placeholder shimmer while logos load */
+        .ott-skel {
+            flex: none;
+            width: clamp(48px, 6vw, 64px);
+            height: clamp(48px, 6vw, 64px);
+            border-radius: 14px;
+            background: linear-gradient(100deg, #141414 30%, #1e1e1e 50%, #141414 70%);
+            background-size: 220% 100%;
+            animation: shimmer 1.3s linear infinite;
+        }
         .site-footer {
             background: #0a0a0a;
-            border-top: 1px solid var(--line);
             padding: 44px clamp(14px, 3.5vw, 48px) 32px;
             text-align: center;
         }
@@ -1698,7 +1778,8 @@
             font-weight: 900;
             letter-spacing: .04em;
             color: var(--red);
-            margin-bottom: 18px;
+            margin-bottom: 12
+            px;
         }
 
         .site-footer .footer-disclaimer {
@@ -2235,6 +2316,17 @@
          RESULTS
     ===================================================== -->
     <main class="wrap">
+
+        <!-- OTT Provider Strip -->
+        <div class="ott-strip-wrap">
+            <div class="ott-strip" id="ottStrip" aria-label="Browse by streaming service">
+                <!-- Filled by JS -->
+                <div class="ott-skel"></div><div class="ott-skel"></div>
+                <div class="ott-skel"></div><div class="ott-skel"></div>
+                <div class="ott-skel"></div><div class="ott-skel"></div>
+                <div class="ott-skel"></div><div class="ott-skel"></div>
+            </div>
+        </div>
         <div class="state-box is-error" id="errorBox" role="alert">
             <svg class="icon" aria-hidden="true">
                 <use href="#i-alert" />
@@ -3997,6 +4089,9 @@
             updateSearchUI();
             $("sortBy").closest(".select-wrap").classList.remove("sort-hidden");
 
+            // Reset OTT strip selection
+            ottActiveId = null;
+
             // Update tab UI
             $("tabMovies").classList.toggle("active", type === "movie");
             $("tabTV").classList.toggle("active", type === "tv");
@@ -4029,6 +4124,7 @@
 
             Promise.allSettled([loadGenres(), loadProviders(draft.region)]).then(() => {
                 syncFormFromDraft();
+                renderOttStrip();
             });
 
             searchMovies(1);
@@ -4037,6 +4133,95 @@
         document.querySelectorAll(".media-tab").forEach(btn => {
             btn.addEventListener("click", () => switchMediaType(btn.dataset.type));
         });
+
+        /* ============================================================
+           OTT STRIP
+           Priority providers shown first (in order), then the rest
+           sorted by their TMDB display_priority for the region.
+           ============================================================ */
+        // TMDB provider IDs for the featured platforms (shown first)
+        const OTT_PRIORITY = [
+            { id: 8,    name: "Netflix"    },
+            { id: 119,  name: "Prime"      },   // Amazon Prime Video
+            { id: 350,  name: "Apple TV+"  },
+            { id: 2,    name: "Apple TV"   },
+            { id: 2336, name: "Zee5"       },
+            { id: 122,  name: "Hotstar"    },   // Disney+ Hotstar India
+        ];
+
+        let ottActiveId = null;
+
+        function renderOttStrip() {
+            const strip = $("ottStrip");
+            if (!state.providers.length) {
+                strip.innerHTML = '<span class="muted" style="font-size:12px;white-space:nowrap;padding:4px 8px">No provider data.</span>';
+                return;
+            }
+            const provMap = new Map(state.providers.map(p => [p.provider_id, p]));
+            const priorityIds = OTT_PRIORITY.map(o => o.id);
+            const priorityProvs = OTT_PRIORITY.map(o => provMap.get(o.id)).filter(Boolean);
+            const rest = state.providers.filter(p => !priorityIds.includes(p.provider_id));
+            const ordered = [...priorityProvs, ...rest];
+
+            strip.innerHTML = ordered.map(p => {
+                const isActive = ottActiveId === p.provider_id;
+                return `<button class="ott-btn${isActive ? " active" : ""}" type="button"
+                    data-pid="${p.provider_id}"
+                    aria-pressed="${isActive}"
+                    aria-label="${esc(p.provider_name)}">
+                    <img class="ott-logo"
+                        src="${TMDB_LOGO}${esc(p.logo_path)}"
+                        alt="${esc(p.provider_name)}"
+                        loading="lazy"
+                        draggable="false">
+                    <span class="ott-name">${esc(p.provider_name)}</span>
+                </button>`;
+            }).join("");
+
+            strip.querySelectorAll(".ott-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const pid = String(btn.dataset.pid);
+                    if (ottActiveId === Number(pid)) {
+                        ottActiveId = null;
+                        state.applied.providers = state.applied.providers.filter(x => x !== pid);
+                        draft.providers = draft.providers.filter(x => x !== pid);
+                    } else {
+                        ottActiveId = Number(pid);
+                        state.applied.providers = [pid];
+                        draft.providers = [pid];
+                        state.applied.region = draft.region || DEFAULT_REGION;
+                    }
+                    strip.querySelectorAll(".ott-btn").forEach(b => {
+                        const active = ottActiveId === Number(b.dataset.pid);
+                        b.classList.toggle("active", active);
+                        b.setAttribute("aria-pressed", String(active));
+                    });
+                    if (state.showingFavs) { state.showingFavs = false; updateFavNav(); }
+                    searchMovies(1);
+                });
+            });
+        }
+
+        // Drag-to-scroll
+        (function () {
+            const strip = $("ottStrip");
+            let isDown = false, startX, scrollLeft;
+            strip.addEventListener("mousedown", e => {
+                if (e.target.closest(".ott-btn")) return; // let clicks register
+                isDown = true;
+                strip.classList.add("dragging");
+                startX = e.pageX - strip.offsetLeft;
+                scrollLeft = strip.scrollLeft;
+            });
+            strip.addEventListener("mouseleave", () => { isDown = false; strip.classList.remove("dragging"); });
+            strip.addEventListener("mouseup",    () => { isDown = false; strip.classList.remove("dragging"); });
+            strip.addEventListener("mousemove",  e => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - strip.offsetLeft;
+                strip.scrollLeft = scrollLeft - (x - startX) * 1.2;
+            });
+        })();
 
         async function init() {
             loadYears();
@@ -4073,6 +4258,7 @@
             }
 
             syncFormFromDraft();
+            renderOttStrip();
             await searchMovies(initial.page, { scroll: false });
         }
 
