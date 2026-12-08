@@ -1,5 +1,5 @@
 /**
- * Build script — replaces __TMDB_BEARER__ in adxflix.html with the real
+ * Build script — replaces __TMDB_BEARER__ in HTML files with the real
  * token from the TMDB_BEARER environment variable, then copies everything
  * to the dist/ folder for Vercel to serve.
  *
@@ -36,16 +36,34 @@ if (!token) {
 /* ---- create dist/ ---- */
 if (!fs.existsSync(dist)) fs.mkdirSync(dist, { recursive: true });
 
-/* ---- inject token into HTML ---- */
-let html = fs.readFileSync(path.join(root, "adxflix.html"), "utf8");
-html = html.replace("__TMDB_BEARER__", token);
-fs.writeFileSync(path.join(dist, "adxflix.html"), html);
+/* ---- HTML files: inject token placeholder ---- */
+const htmlFiles = [
+    "adxflix.html",
+    "streaming-calendar.html",
+    "terms-of-use.html",
+    "privacy-policy.html"
+];
 
-/* ---- copy static files ---- */
+for (const file of htmlFiles) {
+    const src = path.join(root, file);
+    if (!fs.existsSync(src)) {
+        console.warn(`  !  ${file} not found, skipping`);
+        continue;
+    }
+    let content = fs.readFileSync(src, "utf8");
+    content = content.replace(/__TMDB_BEARER__/g, token);
+    fs.writeFileSync(path.join(dist, file), content);
+    console.log(`  ✓  ${file}`);
+}
+
+/* ---- static assets ---- */
 const staticFiles = ["layout.css"];
 for (const file of staticFiles) {
     const src = path.join(root, file);
-    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dist, file));
+    if (fs.existsSync(src)) {
+        fs.copyFileSync(src, path.join(dist, file));
+        console.log(`  ✓  ${file}`);
+    }
 }
 
-console.log("  Build complete → dist/");
+console.log("\n  Build complete → dist/\n");
