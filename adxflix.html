@@ -3493,14 +3493,15 @@
         function loadPlayerSrc() {
             if (!_currentMovie || mediaType !== "tv") return;
             const { season, episode } = getEpNumbers();
-            const id = _currentMovie.imdb_id || _currentMovie.id;
+            const imdbId = _currentMovie.imdb_id || _currentMovie.id;
+            const tmdbId = _currentMovie.id;
             const active = ["srcBtnImdb", "srcBtnTmdb", "srcBtnBolt"].find(i => $(i).classList.contains("active")) || "srcBtnImdb";
             if (active === "srcBtnTmdb") {
-                setPlayerSrc(`${NXSHA_TV}/${_currentMovie.id}/${season}/${episode}`, "tmdb");
+                setPlayerSrc(`${NXSHA_TV}/${tmdbId}/${season}/${episode}`, "tmdb");
             } else if (active === "srcBtnBolt") {
-                setPlayerSrc(`${VIDBOLT_TV}/${_currentMovie.id}/${season}/${episode}`, "vidbolt");
+                setPlayerSrc(`${VIDBOLT_TV}/${tmdbId}/${season}/${episode}`, "vidbolt");
             } else {
-                setPlayerSrc(`${VIDSRC_EMBED_TV}/${id}/${season}/${episode}`, "imdb");
+                setPlayerSrc(`${VIDSRC_EMBED_TV}/${imdbId}/${season}/${episode}`, "imdb");
             }
         }
 
