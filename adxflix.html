@@ -1683,6 +1683,74 @@
             }
         }
 
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+        .site-footer {
+            background: #0a0a0a;
+            border-top: 1px solid var(--line);
+            padding: 44px clamp(14px, 3.5vw, 48px) 32px;
+            text-align: center;
+        }
+
+        .site-footer .footer-logo {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: .04em;
+            color: var(--red);
+            margin-bottom: 18px;
+        }
+
+        .site-footer .footer-disclaimer {
+            max-width: 680px;
+            margin: 0 auto 24px;
+            font-size: 12px;
+            color: var(--text-3);
+            line-height: 1.65;
+        }
+
+        .site-footer .footer-disclaimer strong {
+            color: var(--text-2);
+        }
+
+        .site-footer .footer-disclaimer a {
+            color: var(--gold);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .site-footer .footer-disclaimer a:hover { color: #fff; }
+
+        .site-footer .footer-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .site-footer .footer-links a {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .site-footer .footer-links a:hover { color: #fff; }
+
+        .site-footer .footer-links .fdot {
+            width: 4px;
+            height: 4px;
+            background: var(--text-3);
+            border-radius: 50%;
+        }
+
+        .site-footer .footer-copy {
+            font-size: 12px;
+            color: var(--text-3);
+        }
+
         /* ---------- modal cancel button ---------- */
         .modal-cancel-btn {
             width: 100%;
@@ -2478,6 +2546,19 @@
     <noscript>
         <p style="padding:120px 20px;text-align:center;color:#999">JavaScript is required to browse movies.</p>
     </noscript>
+
+    <footer class="site-footer">
+        <div class="footer-logo">ADXFLIX</div>
+        <p class="footer-disclaimer">
+            <strong>Disclaimer:</strong> ADXFLIX does not host, store, or distribute any copyrighted content. We provide an indexing service that aggregates links to publicly available content on third-party websites, similar to a search engine. ADXFLIX does not control or endorse the content accessible through these links. All content is the responsibility of the respective third-party providers. For any copyright concerns, please contact us at <a href="mailto:adxflix@yopmail.com">adxflix@yopmail.com</a>.
+        </p>
+        <div class="footer-links">
+            <a href="terms-of-use.html" target="_blank" rel="noopener">Terms of Use</a>
+            <span class="fdot"></span>
+            <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>
+        </div>
+        <p class="footer-copy">&copy; 2026 ADXFLIX. All rights reserved.</p>
+    </footer>
 
     <script>
         "use strict";

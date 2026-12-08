@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#080808">
+    <title>Terms of Use — ADXFLIX</title>
+    <style>
+        :root {
+            --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --bg: #080808;
+            --surface: #111;
+            --surface-2: #171717;
+            --line: #242424;
+            --text: #f2f2f2;
+            --text-2: #b3b3b3;
+            --text-3: #7d7d7d;
+            --red: #e50914;
+            --gold: #f5c518;
+            --radius: 10px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.7;
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            padding: 0 clamp(16px, 5vw, 60px);
+            height: 60px;
+            background: rgba(8,8,8,.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: .04em;
+            color: var(--red);
+            text-decoration: none;
+        }
+
+        /* ── Main content ── */
+        .page-wrap {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: clamp(40px, 6vw, 72px) clamp(16px, 5vw, 40px) 80px;
+        }
+
+        .page-label {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: clamp(28px, 5vw, 40px);
+            font-weight: 900;
+            letter-spacing: -.02em;
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+
+        .effective {
+            font-size: 13px;
+            color: var(--text-3);
+            margin-bottom: 48px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        h2 .num {
+            color: var(--red);
+            margin-right: 6px;
+        }
+
+        p {
+            font-size: 14px;
+            color: var(--text-2);
+            margin-bottom: 12px;
+        }
+
+        p:last-child { margin-bottom: 0; }
+
+        ul, ol {
+            padding-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        li {
+            font-size: 14px;
+            color: var(--text-2);
+            margin-bottom: 6px;
+            line-height: 1.6;
+        }
+
+        strong {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        a {
+            color: var(--gold);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        a:hover { color: #fff; }
+
+        .callout {
+            background: var(--surface-2);
+            border-left: 3px solid var(--red);
+            border-radius: 0 var(--radius) var(--radius) 0;
+            padding: 14px 18px;
+            margin: 16px 0;
+        }
+
+        .callout p { margin: 0; font-size: 13px; }
+
+        /* ── Footer ── */
+        footer {
+            background: #0a0a0a;
+            border-top: 1px solid var(--line);
+            padding: 40px clamp(16px, 5vw, 60px) 32px;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: .04em;
+            color: var(--red);
+            margin-bottom: 16px;
+        }
+
+        .footer-disclaimer {
+            max-width: 680px;
+            margin: 0 auto 24px;
+            font-size: 12px;
+            color: var(--text-3);
+            line-height: 1.65;
+        }
+
+        .footer-disclaimer strong {
+            color: var(--text-2);
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .footer-links a {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover { color: #fff; }
+
+        .footer-links .dot {
+            width: 4px;
+            height: 4px;
+            background: var(--text-3);
+            border-radius: 50%;
+        }
+
+        .footer-copy {
+            font-size: 12px;
+            color: var(--text-3);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a class="logo" href="adxflix.html">ADXFLIX</a>
+    </nav>
+
+    <div class="page-wrap">
+        <span class="page-label">Legal</span>
+        <h1>Terms of Use</h1>
+        <p class="effective">Effective Date: December 8, 2026</p>
+
+        <div class="section">
+            <p>These Terms of Use govern your use of ADXFLIX. By accessing or using the platform, you agree to these Terms in full.</p>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">1.</span>Purpose of the Platform</h2>
+            <p>ADXFLIX is a media indexing platform that aggregates publicly available links to media content — including movies, TV series, and other video content — by surfacing links from third-party websites accessible on the public internet. We do not host, stream, store, manage, or distribute any media files.</p>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">2.</span>Eligibility</h2>
+            <p>You must be at least 13 years old and legally capable of agreeing to these Terms to use ADXFLIX. By using the platform you confirm that you meet these requirements.</p>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">3.</span>User Conduct &amp; Legal Compliance</h2>
+            <p>You agree to:</p>
+            <ul>
+                <li>Use ADXFLIX solely for lawful purposes.</li>
+                <li>Not infringe copyrights, bypass protections, or engage in unauthorized distribution.</li>
+                <li>Comply with applicable copyright and streaming rights in your jurisdiction.</li>
+                <li>Refrain from scraping, redistributing, or using content for commercial purposes.</li>
+                <li>Not reverse-engineer, hack, or tamper with the platform's code or infrastructure.</li>
+                <li>Not engage in spamming, malware distribution, or any activity harmful to other users.</li>
+            </ul>
+            <p>Violation of these terms may result in permanent suspension of your access.</p>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">4.</span>Third-Party Content Disclaimer</h2>
+            <p>ADXFLIX does not endorse, verify, or control third-party content linked through the platform. All content is surfaced in real-time from publicly available third-party sites. We do not manage or delete such content.</p>
+            <ul>
+                <li>Content availability may change or be removed by third-party hosts without notice.</li>
+                <li>We are not responsible for the quality, accuracy, or legality of third-party content.</li>
+                <li>Your access to such content is governed by local copyright laws and the terms of the content provider.</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">5.</span>Intellectual Property &amp; Ownership</h2>
+            <p>The platform's design, code, brand, and trademarks are the exclusive property of ADXFLIX. We claim no ownership over any third-party content linked through the platform.</p>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">6.</span>DMCA &amp; Copyright Infringement</h2>
+            <p>We comply with the Digital Millennium Copyright Act (DMCA) and other applicable copyright laws. As ADXFLIX only indexes real-time links from publicly available third-party sites, we do not host or control the underlying content.</p>
+            <p>To submit a takedown request, send a DMCA notice to:</p>
+            <div class="callout">
+                <p><a href="mailto:adxflix@yopmail.com">adxflix@yopmail.com</a></p>
+            </div>
+            <p>Your notice must include:</p>
+            <ul>
+                <li>Identification of the copyrighted work claimed to be infringed.</li>
+                <li>The specific URL(s) within the platform linking to the allegedly infringing content.</li>
+                <li>Your contact information.</li>
+                <li>A good-faith statement confirming your ownership and belief of infringement.</li>
+                <li>A signed statement under penalty of perjury.</li>
+            </ul>
+            <p>We will investigate and remove infringing links promptly. We cannot modify or delete content hosted on third-party servers.</p>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">7.</span>Disclaimers &amp; Limitation of Liability</h2>
+            <p><strong>Disclaimer:</strong> The platform is provided "as-is" without warranties of any kind, including guarantees of uninterrupted service, reliability, or the legality of linked content. As we do not host or manage content, we are not responsible for its availability or compliance.</p>
+            <p><strong>Limitation of Liability:</strong> ADXFLIX and its operators will not be liable for indirect, incidental, punitive, or consequential damages arising from your use of the platform.</p>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">8.</span>Indemnification</h2>
+            <p>You agree to indemnify and hold harmless ADXFLIX, its affiliates, and operators from any claims, liabilities, or costs arising from your violation of these Terms, your infringement of third-party rights, or your use of third-party content accessed via the platform.</p>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">9.</span>Termination</h2>
+            <p>We may suspend or terminate your access if you violate these Terms, use the platform for illegal purposes, or compromise the platform's integrity. Upon termination, your license to use the platform will cease immediately.</p>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">10.</span>Governing Law</h2>
+            <p>These Terms are governed by applicable law. Any disputes will be resolved through appropriate legal channels in the relevant jurisdiction.</p>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">11.</span>Modifications to Terms</h2>
+            <p>We may revise these Terms at any time. Changes will be posted on this page and take effect immediately upon posting. Continued use of the platform constitutes acceptance of the updated Terms.</p>
+        </div>
+
+        <div class="section">
+            <h2><span class="num">12.</span>Contact</h2>
+            <p>For questions or concerns regarding these Terms, contact us at:</p>
+            <div class="callout">
+                <p><a href="mailto:adxflix@yopmail.com">adxflix@yopmail.com</a></p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-logo">ADXFLIX</div>
+        <p class="footer-disclaimer">
+            <strong>Disclaimer:</strong> ADXFLIX does not host, store, or distribute any copyrighted content. We provide an indexing service that aggregates links to publicly available content on third-party websites, similar to a search engine. ADXFLIX does not control or endorse the content accessible through these links. All content is the responsibility of the respective third-party providers. For any copyright concerns, please contact us at <a href="mailto:adxflix@yopmail.com">adxflix@yopmail.com</a>.
+        </p>
+        <div class="footer-links">
+            <a href="terms-of-use.html" target="_blank">Terms of Use</a>
+            <span class="dot"></span>
+            <a href="privacy-policy.html" target="_blank">Privacy Policy</a>
+        </div>
+        <p class="footer-copy">&copy; 2026 ADXFLIX. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
